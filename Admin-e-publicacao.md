@@ -18,8 +18,8 @@ Regras aplicadas em `src/lib/auth.ts`: senha com no mínimo 12 caracteres, nome 
 ## O fluxo de publicação
 
 1. **Login** (`POST /api/login`): usuário e senha → sessão. Erro de credencial espera 600 ms antes de responder, para não facilitar tentativa automatizada.
-2. **Editor** (`/admin/`): título, slug, descrição, data, imagem e conteúdo, com botões de formatação (negrito, itálico, títulos, listas, citações) e pré-visualização.
-3. **Rascunho local:** enquanto edita, o conteúdo é salvo automaticamente no `localStorage` do navegador. O rascunho **não** vai ao GitHub — se o navegador for limpo, ele se perde; ao reabrir, o painel pergunta se deseja restaurá-lo.
+2. **Editor** (`/admin/`): título (com contador de caracteres), slug, descrição (com contador), data, imagem de capa (com prévia ao digitar a URL) e conteúdo, com botões de formatação (negrito, itálico, títulos, listas, citações). As abas **Escrever / Pré-visualizar** mostram o artigo como vai ficar no blog (capa, título, data, autor, resumo e conteúdo).
+3. **Rascunho local:** enquanto edita, o conteúdo é salvo automaticamente no `localStorage` do navegador (autosave com debounce), com um rascunho separado por post. O rascunho **não** vai ao GitHub — se o navegador for limpo, ele se perde. Ao abrir o editor, um banner avisa quando há rascunho salvo, com data e hora, e botões **Restaurar** e **Descartar**; a tela também mostra "Rascunho salvo às HH:MM" e avisa ao fechar a aba com alteração ainda não salva.
 4. **Publicação** (`POST /api/publish`): exige sessão válida. O servidor monta o Markdown (frontmatter + conteúdo) com `src/lib/posts.ts`, define o **autor como o usuário autenticado** (não há campo de autor no formulário) e grava o arquivo em `src/content/blog/:slug.md` através da API de Conteúdo do GitHub.
 5. **Deploy:** o push no repositório dispara o deploy na Vercel, que regenera o site com o novo artigo.
 
